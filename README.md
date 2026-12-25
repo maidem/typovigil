@@ -256,6 +256,12 @@ Freigabe für den Merge gibt es nicht, der Klick auf *Update beauftragen* war
 sie bereits. Der Merge löst den Deploy-Workflow des Projekts aus; erst dabei
 ändert sich die laufende Installation.
 
+Vor dem Merge richtet der Workflow das aktualisierte Projekt auf einer leeren
+Datenbank ein und führt `composer test` aus, falls das Projekt das anbietet.
+Scheitert das, bleibt der Pull Request offen. Ist in den Repository-Variablen
+`TYPOVIGIL_SITE_URL` gesetzt, ruft der Workflow nach dem Deploy die Seite auf
+und wird rot, wenn sie nicht antwortet. Zurückgerollt wird nicht automatisch.
+
 Das ist der entscheidende Unterschied zu einem Update direkt auf dem Server:
 Git bleibt die maßgebliche Quelle. Eine lokale Arbeitskopie holt denselben
 Stand mit `git pull`, und beim nächsten Deploy wird nichts überschrieben.
