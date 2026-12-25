@@ -9,15 +9,22 @@ RUN chmod +x /usr/local/bin/install-php-extensions && \
     install-php-extensions intl zip
 
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
-# maidem/demo-login is private, so it is only added when the build has a token for it.
+# maidem/demo-login is private and optional. Without a token, or with one GitHub no longer
+# accepts, the image is built without it. A rejected token must not reach the install below
+# either: it would break the download of the public packages as well.
 # The token is mounted as secret so it never lands in a layer.
 RUN --mount=type=secret,id=composer_github_token \
     token="$(cat /run/secrets/composer_github_token 2>/dev/null || true)"; \
     if [ -n "$token" ]; then \
         export COMPOSER_AUTH="{\"github-oauth\":{\"github.com\":\"$token\"}}"; \
+        cp composer.json composer.lock /tmp/; \
         composer config repositories.demo-login vcs https://github.com/maidem/typo3-demo-login && \
         composer require "maidem/demo-login:dev-main#dac8a5a553cd72f56094a903b0924a869317632b" \
-            --no-install --no-interaction --ignore-platform-reqs || exit 1; \
+            --no-install --no-interaction --ignore-platform-reqs || { \
+            echo "WARNING: building without maidem/demo-login. Check the COMPOSER_GITHUB_TOKEN secret, it may have expired."; \
+            cp /tmp/composer.json /tmp/composer.lock .; \
+            unset COMPOSER_AUTH; \
+        }; \
     fi; \
     composer install --no-dev --optimize-autoloader --no-interaction \
     --ignore-platform-req=ext-gd --ignore-platform-req=ext-pdo_mysql --ignore-platform-req=ext-mysqli
