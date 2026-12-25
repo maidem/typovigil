@@ -63,7 +63,7 @@ final class SecuritySourcesViewHelper extends AbstractViewHelper
         }
 
         $service = GeneralUtility::getContainer()->get(VersionCheckService::class);
-        $advisoriesByPackage = $service->advisories($composerNames);
+        $advisoriesByPackage = $service->advisories($composerNames) ?? [];
 
         $items = [];
         foreach ($advisoriesByPackage as $composerName => $advisories) {
