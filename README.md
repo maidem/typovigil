@@ -292,9 +292,24 @@ aus dem Image erzeugt, dort eingetragene Werte sind danach weg.
 
 ### Wohin die Dumps gehen
 
-Standardmäßig nach `var/backups` im Container — und damit beim nächsten Deploy
-verloren. Für den ernsthaften Betrieb gehört dort ein eingebundenes Volume hin;
-der Pfad ist über `backupDirectory` in der Extension-Konfiguration einstellbar.
+Nach `var/backups`. Mit `./install.sh` (Docker Compose) ist das ein eigenes
+Volume, die Dumps überstehen also jedes Update. Wer das Image anders betreibt
+(z. B. Coolify), muss selbst ein Volume auf `/var/www/html/var/backups` legen,
+sonst sind sie beim nächsten Deploy verloren. Der Pfad ist über
+`backupDirectory` in der Extension-Konfiguration einstellbar.
+
+### Wiederherstellen
+
+```bash
+docker compose exec -u www-data hub php vendor/bin/typo3 typovigil:restore 1            # Dumps auflisten
+docker compose exec -u www-data hub php vendor/bin/typo3 typovigil:restore 1 <datei>    # einen einspielen
+```
+
+`1` ist die Nummer des Projekts. Das Einspielen überschreibt die laufende
+Datenbank und fragt deshalb nach. Vorher wird der aktuelle Stand gesichert, ein
+Irrtum lässt sich also auf demselben Weg zurücknehmen. Unvollständige Dateien
+werden abgelehnt. Tabellen, die erst nach dem Dump entstanden sind, bleiben
+stehen. Das Storage-Backup spielt man über die Hosting-Plattform zurück.
 
 ### Auf der Kommandozeile
 

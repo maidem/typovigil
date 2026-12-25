@@ -57,6 +57,12 @@ services:
         command: 'typovigil:backup'
         description: 'Back a project up on Coolify before applying an update'
 
+  Maidemde\Typovigil\Command\RestoreBackupCommand:
+    tags:
+      - name: 'console.command'
+        command: 'typovigil:restore'
+        description: 'List the database backups of a project and load one back'
+
   Maidemde\Typovigil\Command\CheckAndAnalyzeCommand:
     tags:
       - name: 'console.command'
