@@ -3,6 +3,9 @@ baseVariants:
   -
     base: 'https://typovigil.ddev.site/'
     condition: 'applicationContext == "Development"'
+  -
+    base: '%env(TYPOVIGIL_BASE_URL)%'
+    condition: 'getenv("TYPOVIGIL_BASE_URL")'
 dependencies:
   - maidemde/typovigil-sitepackage
 languages:

@@ -3,17 +3,20 @@
     <file source-language="en" datatype="plaintext" original="messages" date="2026-09-17T00:00:00Z" product-name="typovigil">
         <header/>
         <body>
-            <trans-unit id="backend.token">
-                <source>Token</source>
+            <trans-unit id="backend.connect">
+                <source>Connect the site</source>
+            </trans-unit>
+            <trans-unit id="backend.connect.command">
+                <source>Run this in the project directory of the site. It installs the agent, connects it and sends the first report.</source>
+            </trans-unit>
+            <trans-unit id="backend.connect.environment">
+                <source>Does the site run as a container? Then run only the first two lines locally, commit composer.json and composer.lock, and set these variables in the container. The next deploy does the rest.</source>
             </trans-unit>
             <trans-unit id="backend.tokenShownOnce">
-                <source>Shown once, not stored, cannot be shown again.</source>
+                <source>Contains the access token and is shown only once. If it gets lost, issue a new token.</source>
             </trans-unit>
-            <trans-unit id="backend.tokenHint">
-                <source>Set it as TYPOVIGIL_AGENT_TOKEN in the environment of the monitored installation.</source>
-            </trans-unit>
-            <trans-unit id="backend.copyToken">
-                <source>Copy token</source>
+            <trans-unit id="backend.copy">
+                <source>Copy</source>
             </trans-unit>
             <trans-unit id="backend.newProject">
                 <source>New project</source>
@@ -76,7 +79,7 @@
                 <source>Open context menu</source>
             </trans-unit>
             <trans-unit id="backend.noProjectsYet">
-                <source>No projects yet. Use "New project" above; the access token is shown once when you save it.</source>
+                <source>No projects yet. Use "New project" above; the setup command for the site appears here once you save and close it.</source>
             </trans-unit>
             <trans-unit id="backend.customers">
                 <source>Customers</source>

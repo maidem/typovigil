@@ -3,21 +3,25 @@
     <file source-language="en" target-language="de" datatype="plaintext" original="messages" date="2026-09-17T00:00:00Z" product-name="typovigil">
         <header/>
         <body>
-            <trans-unit id="backend.token">
-                <source>Token</source>
-                <target>Token</target>
+            <trans-unit id="backend.connect">
+                <source>Connect the site</source>
+                <target>Seite verbinden</target>
+            </trans-unit>
+            <trans-unit id="backend.connect.command">
+                <source>Run this in the project directory of the site. It installs the agent, connects it and sends the first report.</source>
+                <target>Im Projektverzeichnis der Seite ausführen. Das installiert den Agent, verbindet ihn und sendet den ersten Bericht.</target>
+            </trans-unit>
+            <trans-unit id="backend.connect.environment">
+                <source>Does the site run as a container? Then run only the first two lines locally, commit composer.json and composer.lock, and set these variables in the container. The next deploy does the rest.</source>
+                <target>Die Seite läuft als Container? Dann lokal nur die ersten beiden Zeilen ausführen, composer.json und composer.lock committen und diese Variablen am Container setzen. Den Rest erledigt der nächste Deploy.</target>
             </trans-unit>
             <trans-unit id="backend.tokenShownOnce">
-                <source>Shown once, not stored, cannot be shown again.</source>
-                <target>Wird nur einmal angezeigt, nicht gespeichert, kann nicht erneut angezeigt werden.</target>
+                <source>Contains the access token and is shown only once. If it gets lost, issue a new token.</source>
+                <target>Enthält den Zugriffstoken und wird nur einmal angezeigt. Geht er verloren, einfach einen neuen ausstellen.</target>
             </trans-unit>
-            <trans-unit id="backend.tokenHint">
-                <source>Set it as TYPOVIGIL_AGENT_TOKEN in the environment of the monitored installation.</source>
-                <target>Als TYPOVIGIL_AGENT_TOKEN in der Umgebung der überwachten Installation eintragen.</target>
-            </trans-unit>
-            <trans-unit id="backend.copyToken">
-                <source>Copy token</source>
-                <target>Token kopieren</target>
+            <trans-unit id="backend.copy">
+                <source>Copy</source>
+                <target>Kopieren</target>
             </trans-unit>
             <trans-unit id="backend.newProject">
                 <source>New project</source>
@@ -100,8 +104,8 @@
                 <target>Kontextmenü öffnen</target>
             </trans-unit>
             <trans-unit id="backend.noProjectsYet">
-                <source>No projects yet. Use "New project" above; the access token is shown once when you save it.</source>
-                <target>Noch keine Projekte vorhanden. Oben "Neues Projekt" verwenden; der Zugriffstoken wird beim Speichern einmalig angezeigt.</target>
+                <source>No projects yet. Use "New project" above; the setup command for the site appears here once you save and close it.</source>
+                <target>Noch keine Projekte vorhanden. Oben "Neues Projekt" verwenden; nach dem Speichern und Schließen steht hier der Einrichtungsbefehl für die Seite.</target>
             </trans-unit>
             <trans-unit id="backend.customers">
                 <source>Customers</source>

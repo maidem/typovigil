@@ -13,4 +13,6 @@
 /public/_assets
 *.md
 !README.md
+# Passwords of this installation, written by install.sh
+.env
 .DS_Store

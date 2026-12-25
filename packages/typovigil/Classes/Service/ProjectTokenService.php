@@ -10,20 +10,15 @@ use Maidemde\Typovigil\Domain\Repository\ProjectRepository;
  * Issues a fresh bearer token for a project.
  *
  * Shared between the "new project" hook and the "regenerate token" backend
- * action so both paths issue tokens the same way. The token is shown once —
- * in a flash message and, briefly, in the backend module — and copied by
- * hand into wherever the monitored installation sets
- * TYPOVIGIL_AGENT_TOKEN/_HUB_URL. There used to be a one-click setup link
- * instead, pointing at a route the agent extension offered for exactly
- * this; both are gone now that every monitored installation turned out to
- * run in Docker, where that route's own config/system entry would not have
- * survived the next deploy anyway.
+ * action so both paths issue tokens the same way. The token is shown once,
+ * in a flash message and as part of the ready-made setup command in the
+ * backend module, see AgentSetup.
  */
 final readonly class ProjectTokenService
 {
     /**
      * Session key the just-issued token is stashed under so the TypoVigil
-     * module can show it with a copy button once, right after the record
+     * module can show the setup command once, right after the record
      * edit form (where it is first issued) redirects back there. A backend
      * user session, not the database: the plain token is never persisted.
      */

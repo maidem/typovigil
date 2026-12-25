@@ -16,8 +16,8 @@
                 <target>Website-URL</target>
             </trans-unit>
             <trans-unit id="tx_typovigil_project.site_url.description">
-                <source>Base address of the monitored TYPO3 backend, e.g. https://example.com. Used to build the one-click setup link for the agent extension.</source>
-                <target>Basisadresse des überwachten TYPO3-Backends, z. B. https://example.com. Wird für den Ein-Klick-Setup-Link der Agent-Extension verwendet.</target>
+                <source>Address of the monitored site, e.g. https://example.com. For your own reference only.</source>
+                <target>Adresse der überwachten Seite, z. B. https://example.com. Nur zur eigenen Orientierung.</target>
             </trans-unit>
             <trans-unit id="tx_typovigil_project.token_hash">
                 <source>Token (hash)</source>

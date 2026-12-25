@@ -14,21 +14,25 @@
 <f:section name="Content">
     <h1>TypoVigil</h1>
 
-    <f:if condition="{justIssued}">
-        <div class="callout callout-info" id="typovigil-issued-token">
+    <f:if condition="{agentCommand}">
+        <div class="callout callout-info" id="typovigil-agent-setup">
             <div class="callout-body">
-                <p>
-                    <strong><f:translate key="backend.token" />:</strong>
-                </p>
+                <h2 class="h4"><f:translate key="backend.connect" /></h2>
+                <p><f:translate key="backend.connect.command" /></p>
                 <div class="input-group">
-                    <input type="text" class="form-control" readonly="readonly" value="{justIssued}">
-                    <typo3-copy-to-clipboard class="btn btn-default" title="{f:translate(key: 'backend.copyToken')}" text="{justIssued}">
+                    <textarea class="form-control font-monospace" rows="5" readonly="readonly" aria-label="{f:translate(key: 'backend.connect.command')}">{agentCommand}</textarea>
+                    <typo3-copy-to-clipboard class="btn btn-default" title="{f:translate(key: 'backend.copy')}" text="{agentCommand}">
                         <core:icon identifier="actions-clipboard" size="small" />
                     </typo3-copy-to-clipboard>
                 </div>
-                <p class="text-muted mt-2 mb-0">
-                    <f:translate key="backend.tokenShownOnce" /> <f:translate key="backend.tokenHint" />
-                </p>
+                <p class="mt-3"><f:translate key="backend.connect.environment" /></p>
+                <div class="input-group">
+                    <textarea class="form-control font-monospace" rows="2" readonly="readonly" aria-label="{f:translate(key: 'backend.connect.environment')}">{agentEnvironment}</textarea>
+                    <typo3-copy-to-clipboard class="btn btn-default" title="{f:translate(key: 'backend.copy')}" text="{agentEnvironment}">
+                        <core:icon identifier="actions-clipboard" size="small" />
+                    </typo3-copy-to-clipboard>
+                </div>
+                <p class="text-muted mt-2 mb-0"><f:translate key="backend.tokenShownOnce" /></p>
             </div>
         </div>
         <f:asset.module identifier="@typo3/backend/copy-to-clipboard.js" />

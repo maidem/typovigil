@@ -19,3 +19,4 @@ nbproject
 # Screenshots aus Browser-Tests
 /*.png
 .mcp.json
+.env

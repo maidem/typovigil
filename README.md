@@ -118,6 +118,32 @@ ausgefallener Agent darf nicht wie „alles in Ordnung" aussehen.
 - typovigil_sitepackage — Frontend für den Kundenzugang
 - typovigil_agent — läuft auf den überwachten Seiten
 
+## Zentrale installieren
+
+Benötigt wird nur Docker mit dem Compose-Plugin.
+
+```bash
+git clone https://github.com/maidem/typovigil.git
+cd typovigil
+./install.sh https://hub.example.org
+```
+
+Das Skript erzeugt alle Passwörter, startet Datenbank und Zentrale, holt das
+Zertifikat und zeigt am Ende die Zugangsdaten. Seiten, Login, Ordner und
+Agentur-Gruppe legt die Zentrale beim ersten Start selbst an. Die Domain muss
+auf den Server zeigen, die Ports 80 und 443 müssen frei sein.
+
+- **Nur ausprobieren:** `./install.sh` ohne Adresse, dann http://localhost:8080
+- **Hinter einem vorhandenen Proxy:** `./install.sh https://hub.example.org --no-https`,
+  der Proxy leitet dann an `127.0.0.1:8080` weiter
+- **Aktualisieren:** `git pull && ./install.sh`
+
+Die Passwörter liegen in `.env`. Diese Datei gehört ins Backup: Ohne den
+Schlüssel darin sind gespeicherte Datenbank-Passwörter nicht mehr lesbar.
+
+Impressum und Datenschutzerklärung sind als leere Seiten angelegt und müssen
+noch ausgefüllt werden.
+
 ## Lokale Entwicklung
 
 - DDEV
@@ -125,6 +151,7 @@ ausgefallener Agent darf nicht wie „alles in Ordnung" aussehen.
 ```bash
 ddev start
 ddev exec vendor/bin/typo3 extension:setup
+ddev exec vendor/bin/typo3 typovigil:setup   # nur bei leerer Datenbank nötig
 ```
 
 Prüfroutinen:
@@ -135,55 +162,37 @@ ddev exec php packages/typovigil/Tests/BackupBeforeUpdateServiceTest.php
 ddev exec php packages/typovigil/Tests/access-separation-check.php
 ddev exec php packages/typovigil/Tests/config-check.php
 ddev exec php packages/typovigil/Tests/autoload-check.php
+ddev exec php packages/typovigil/Tests/AgentSetupTest.php
 ```
 
 Die ersten beiden decken die heiklen Stellen ab: die Einstufung der
 Dringlichkeit und die Trennung der Kundenzugänge.
 
-## Projekt einrichten
+## Seite verbinden
 
-In der Zentrale:
+1. In der Zentrale unter *Sites → TypoVigil* auf *Neues Projekt* klicken, Titel
+   eintragen, speichern und schließen
+2. Das Modul zeigt jetzt den fertigen Befehl für die Seite. Kopieren und dort im
+   Projektverzeichnis ausführen
 
-1. Im Backend einen Datensatz *Überwachtes Projekt* anlegen
-2. Beim Speichern erscheint einmalig ein Zugangsschlüssel. Gespeichert wird nur
-   dessen Prüfsumme — später lässt er sich nicht erneut anzeigen
-3. Im Reiter *Zugriff* festlegen, welche Frontend-Benutzer das Projekt sehen
-   dürfen
+Der Befehl installiert den Agent, prüft die Verbindung, sendet den ersten
+Bericht und legt die tägliche Planer-Aufgabe an. Fehlt auf dem Server der
+Cronjob für den Planer, nennt er die passende Crontab-Zeile.
 
-Auf der zu überwachenden Seite den Agent installieren und in
-`config/system/settings.php` eintragen:
+Läuft die Seite als Container, stehen direkt darunter zwei
+Umgebungsvariablen für den Deploy. Mehr ist dort nicht nötig: `extension:setup`
+legt die Aufgabe an und meldet geänderte Versionen sofort. Voraussetzung ist
+`typovigil-agent` ab v2.2.
 
-```php
-'typovigil_agent' => [
-    'hubUrl' => 'https://zentrale.example.org',
-    'token' => '<der kopierte Schlüssel>',
-],
-```
+Der Zugangsschlüssel wird nur dieses eine Mal angezeigt, gespeichert ist nur
+seine Prüfsumme. Geht er verloren, stellt *Neuen Token ausstellen* einen neuen
+aus und zeigt den Befehl erneut.
 
-Danach dort im Scheduler die Aufgabe *TypoVigil: send report* anlegen, täglich.
-
-Anschließend in der Zentrale den Abgleich als Scheduler-Aufgabe einrichten.
-Zusätzlich meldet sich der Agent von selbst, sobald eine Erweiterung installiert
-oder entfernt wird.
-
-Eine reine Versionsänderung eines bereits installierten Pakets — genau das, was
-ein von TypoVigil beauftragtes Update ist — löst dagegen keines dieser
-Ereignisse aus. Ohne weiteres Zutun bliebe der neue Stand bis zum nächsten
-täglichen Bericht unsichtbar, im schlechtesten Fall fast 24 Stunden. Deshalb
-gehört in den Docker-Entrypoint jeder überwachten Seite (ab `typovigil-agent`
-v1.0.3), direkt nach `extension:setup`, dieser zusätzliche Aufruf:
-
-```bash
-php vendor/bin/typo3 typovigil-agent:report || true
-```
-
-`|| true` ist Pflicht: ein Backend, das gerade erst hochfährt oder noch keine
-Netzwerkverbindung hat, darf den Deploy nicht zum Scheitern bringen. Ohne
-diesen Eintrag funktioniert das Monitoring weiterhin — nur eben verzögert bis
-zum nächsten Scheduler-Lauf.
+Wer das Projekt im Kundenbereich sehen darf, wird im Datensatz unter *Zugriff*
+festgelegt.
 
 Für einen neuen Kunden kommt ein Frontend-Benutzer im Ordner *Kunden* hinzu, der
-über Schritt 3 seinen Projekten zugeordnet wird. Wer alle Projekte sehen soll,
+dort seinen Projekten zugeordnet wird. Wer alle Projekte sehen soll,
 kommt stattdessen in die Agentur-Gruppe; deren Nummer trägt man einmalig in den
 Einstellungen der Erweiterung ein.
 

@@ -52,7 +52,7 @@ final class GenerateProjectToken
         $token = GeneralUtility::makeInstance(ProjectTokenService::class)->issue($uid);
 
         $message = sprintf(
-            'Token: %s — set it as TYPOVIGIL_AGENT_TOKEN in the environment of the monitored installation now. The token is not stored and cannot be shown again.',
+            'Close this form: the TypoVigil module then shows the finished setup command for the site. Access token, shown only once: %s',
             $token
         );
 

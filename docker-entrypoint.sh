@@ -32,19 +32,26 @@ echo ($res && mysqli_num_rows($res) > 0) ? "ready" : "empty";
 
 if [ "$DB_READY" = "empty" ]; then
     echo "[docker-entrypoint] Empty database detected - running initial setup"
+    # setup --force replaces settings.php with a generic one, dropping the
+    # extension configuration this hub is built around. It is put back below.
+    cp -p config/system/settings.php /tmp/settings.php
+    # Passwords go in through the environment, not the command line: quotes and
+    # dollar signs in them would not survive the shell.
+    TYPO3_DB_PASSWORD="${TYPO3_DATABASE_PASSWORD}" \
+    TYPO3_SETUP_ADMIN_PASSWORD="${TYPO3_ADMIN_PASSWORD}" \
     su -s /bin/bash www-data -c "php vendor/bin/typo3 setup \
         --driver=mysqli \
         --host=\"${TYPO3_DATABASE_HOST}\" \
         --port=\"${TYPO3_DATABASE_PORT:-3306}\" \
         --dbname=\"${TYPO3_DATABASE_NAME}\" \
         --username=\"${TYPO3_DATABASE_USERNAME}\" \
-        --password=\"${TYPO3_DATABASE_PASSWORD}\" \
         --admin-username=\"${TYPO3_ADMIN_USERNAME:-admin}\" \
-        --admin-user-password=\"${TYPO3_ADMIN_PASSWORD}\" \
         --admin-email=\"${TYPO3_ADMIN_EMAIL:-admin@example.com}\" \
         --project-name=\"TypoVigil\" \
+        --server-type=other \
         --no-interaction --force 2>&1" || \
         echo "[docker-entrypoint] WARNING: initial setup failed - check output above"
+    mv /tmp/settings.php config/system/settings.php
 fi
 
 su -s /bin/bash www-data -c \
@@ -64,6 +71,10 @@ su -s /bin/bash www-data -c \
 su -s /bin/bash www-data -c \
     "php vendor/bin/typo3 extension:setup 2>&1" || \
     echo "[docker-entrypoint] WARNING: extension:setup exited non-zero - check output above"
+
+# Pages, login and folders for a new hub. Does nothing once any page exists.
+su -s /bin/bash www-data -c "php vendor/bin/typo3 typovigil:setup 2>&1" || \
+    echo "[docker-entrypoint] WARNING: typovigil:setup failed - check output above"
 
 # Upgrade wizards (e.g. migrations of third-party extensions) never run on a deploy
 # otherwise. Wizards that are already done are skipped, so this is safe on every start.
