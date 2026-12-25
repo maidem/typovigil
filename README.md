@@ -144,6 +144,26 @@ Schlüssel darin sind gespeicherte Datenbank-Passwörter nicht mehr lesbar.
 Impressum und Datenschutzerklärung sind als leere Seiten angelegt und müssen
 noch ausgefüllt werden.
 
+## E-Mail-Alarm
+
+Die Zentrale schickt eine Sammelmail, sobald ein neuer kritischer Fund
+auftaucht oder ein Agent sich seit 48 Stunden nicht gemeldet hat. Jeder Fund
+wird einmal gemeldet. Geprüft wird stündlich mit `typovigil:check-and-analyze`.
+
+In `.env` eintragen und `./install.sh` erneut ausführen:
+
+```bash
+ALERT_EMAIL=du@example.org
+MAIL_FROM=typovigil@example.org
+SMTP_SERVER=smtp.example.org:465
+SMTP_USER=typovigil@example.org
+SMTP_PASSWORD='...'
+```
+
+Ohne Docker Compose heißen die Variablen `TYPOVIGIL_ALERT_EMAIL`,
+`TYPOVIGIL_MAIL_FROM`, `TYPO3_SMTP_SERVER`, `TYPO3_SMTP_USER` und
+`TYPO3_SMTP_PASSWORD`.
+
 ## Lokale Entwicklung
 
 - DDEV
@@ -163,6 +183,7 @@ ddev exec php packages/typovigil/Tests/access-separation-check.php
 ddev exec php packages/typovigil/Tests/config-check.php
 ddev exec php packages/typovigil/Tests/autoload-check.php
 ddev exec php packages/typovigil/Tests/AgentSetupTest.php
+ddev exec php packages/typovigil/Tests/PackageCarryOverTest.php
 ```
 
 Die ersten beiden decken die heiklen Stellen ab: die Einstufung der

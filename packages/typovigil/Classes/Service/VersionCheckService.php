@@ -110,9 +110,10 @@ final readonly class VersionCheckService
      * database, so there is no need to scrape that repository separately.
      *
      * @param list<string> $composerNames
-     * @return array<string, list<array<string, mixed>>>
+     * @return array<string, list<array<string, mixed>>>|null null when the source
+     *         did not answer, which must not read as "no known vulnerabilities"
      */
-    public function advisories(array $composerNames): array
+    public function advisories(array $composerNames): ?array
     {
         $composerNames = array_values(array_unique(array_filter($composerNames)));
         if ($composerNames === []) {
@@ -129,7 +130,7 @@ final readonly class VersionCheckService
         $query = http_build_query(['packages' => $composerNames]);
         $data = $this->fetchJson(self::PACKAGIST_ADVISORIES . '?' . $query);
         if ($data === []) {
-            return [];
+            return null;
         }
 
         $advisories = is_array($data['advisories'] ?? null) ? $data['advisories'] : [];

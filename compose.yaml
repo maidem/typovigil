@@ -19,6 +19,12 @@ services:
       TYPO3_ADMIN_USERNAME: admin
       TYPO3_ADMIN_PASSWORD: ${ADMIN_PASSWORD:?run ./install.sh first}
       TYPOVIGIL_BASE_URL: ${BASE_URL:?run ./install.sh first}
+      # Alert mails, all optional: set in .env and run ./install.sh again.
+      TYPOVIGIL_ALERT_EMAIL: ${ALERT_EMAIL:-}
+      TYPOVIGIL_MAIL_FROM: ${MAIL_FROM:-}
+      TYPO3_SMTP_SERVER: ${SMTP_SERVER:-}
+      TYPO3_SMTP_USER: ${SMTP_USER:-}
+      TYPO3_SMTP_PASSWORD: ${SMTP_PASSWORD:-}
     volumes:
       - fileadmin:/var/www/html/public/fileadmin
       - backups:/var/www/html/var/backups

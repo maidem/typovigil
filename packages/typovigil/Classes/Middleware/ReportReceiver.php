@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maidemde\Typovigil\Middleware;
 
 use Maidemde\Typovigil\Domain\Repository\ProjectRepository;
+use Maidemde\Typovigil\Service\PackageCarryOver;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -80,7 +81,13 @@ final readonly class ReportReceiver implements MiddlewareInterface
             return new JsonResponse(['error' => 'invalid packages'], 400);
         }
 
-        $this->projects->replacePackages((int)$project['uid'], $packages);
+        // A report only says what is installed. What the hub already knows about
+        // those packages has to survive it, or every report would turn the site
+        // green until the next check.
+        $this->projects->replacePackages(
+            (int)$project['uid'],
+            PackageCarryOver::apply($this->projects->findPackagesByProject((int)$project['uid']), $packages)
+        );
         $this->projects->updateProject((int)$project['uid'], [
             'last_report_at' => time(),
             'core_version' => $this->sanitizeVersion((string)($payload['coreVersion'] ?? '')),

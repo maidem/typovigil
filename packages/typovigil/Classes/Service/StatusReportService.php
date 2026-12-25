@@ -19,7 +19,7 @@ final readonly class StatusReportService
      * A project that has not reported for this long is treated as unreachable.
      * A silent agent must not look like a healthy site.
      */
-    private const STALE_AFTER_SECONDS = 172800; // 48 hours
+    public const STALE_AFTER_SECONDS = 172800; // 48 hours
 
     public function __construct(private ProjectRepository $projects) {}
 

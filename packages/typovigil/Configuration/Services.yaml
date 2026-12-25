@@ -21,6 +21,9 @@ services:
   Maidemde\Typovigil\Service\UpdateChecker:
     public: true
 
+  Maidemde\Typovigil\Service\AlertService:
+    public: true
+
   # The DataHandler hook resolves this via GeneralUtility::makeInstance, which
   # only works for services that are public.
   Maidemde\Typovigil\Service\ProjectTokenService:
