@@ -63,6 +63,14 @@ $GLOBALS['TYPO3_CONF_VARS']['DB']['Connections']['Default'] = array_merge(
     ]
 );
 
+// The values in settings.php are public along with this repository, so neither
+// may be what protects a real installation. Without a hash of its own the
+// install tool stays locked; admins reach its modules through the backend.
+if ($encryptionKey = getenv('TYPO3_ENCRYPTION_KEY')) {
+    $GLOBALS['TYPO3_CONF_VARS']['SYS']['encryptionKey'] = $encryptionKey;
+}
+$GLOBALS['TYPO3_CONF_VARS']['BE']['installToolPassword'] = getenv('TYPO3_INSTALL_TOOL_PASSWORD_HASH') ?: '';
+
 if (getenv('TYPO3_CONTEXT') === 'Production') {
     $GLOBALS['TYPO3_CONF_VARS']['SYS']['displayErrors'] = 0;
     $GLOBALS['TYPO3_CONF_VARS']['SYS']['devIPmask'] = '';
@@ -70,7 +78,11 @@ if (getenv('TYPO3_CONTEXT') === 'Production') {
     // Behind Traefik: without these the backend login fails with "Missing referrer"
     // and redirects loop between http and https.
     $GLOBALS['TYPO3_CONF_VARS']['SYS']['reverseProxy_ips'] = '*';
-    $GLOBALS['TYPO3_CONF_VARS']['SYS']['reverseProxy_ssl'] = '*';
+    // Not when the hub is meant to be opened over plain http (a trial on localhost):
+    // every link would point to an https address nobody answers.
+    if (!str_starts_with((string)getenv('TYPOVIGIL_BASE_URL'), 'http://')) {
+        $GLOBALS['TYPO3_CONF_VARS']['SYS']['reverseProxy_ssl'] = '*';
+    }
     $GLOBALS['TYPO3_CONF_VARS']['SYS']['trustedHostsPattern'] = '.*';
 
     if (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') {

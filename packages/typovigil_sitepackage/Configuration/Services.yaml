@@ -7,6 +7,12 @@ services:
   Maidemde\TypovigilSitepackage\:
     resource: '../Classes/*'
 
+  Maidemde\TypovigilSitepackage\Command\SetupCommand:
+    tags:
+      - name: 'console.command'
+        command: 'typovigil:setup'
+        description: 'Fills an empty hub with pages, login, folders and the agency group'
+
   Maidemde\TypovigilSitepackage\Command\SeedLegalPagesCommand:
     tags:
       - name: 'console.command'

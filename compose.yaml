@@ -1,0 +1,59 @@
+# A complete hub: ./install.sh writes .env and starts this.
+services:
+  hub:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Local only. The outside reaches the hub through https, see below.
+      - "127.0.0.1:${HUB_PORT:-8080}:80"
+    environment:
+      TYPO3_CONTEXT: Production
+      TYPO3_DATABASE_HOST: db
+      TYPO3_DATABASE_NAME: typovigil
+      TYPO3_DATABASE_USERNAME: typovigil
+      TYPO3_DATABASE_PASSWORD: ${DB_PASSWORD:?run ./install.sh first}
+      TYPO3_ENCRYPTION_KEY: ${ENCRYPTION_KEY:?run ./install.sh first}
+      TYPO3_ADMIN_USERNAME: admin
+      TYPO3_ADMIN_PASSWORD: ${ADMIN_PASSWORD:?run ./install.sh first}
+      TYPOVIGIL_BASE_URL: ${BASE_URL:?run ./install.sh first}
+    volumes:
+      - fileadmin:/var/www/html/public/fileadmin
+      - backups:/var/www/html/var/backups
+
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: typovigil
+      MARIADB_USER: typovigil
+      MARIADB_PASSWORD: ${DB_PASSWORD:?run ./install.sh first}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Fetches and renews the certificate by itself. Left out behind an existing proxy.
+  https:
+    image: caddy:2
+    profiles: [https]
+    restart: unless-stopped
+    depends_on: [hub]
+    command: caddy reverse-proxy --from ${BASE_URL} --to hub:80
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy:/data
+
+volumes:
+  db:
+  fileadmin:
+  backups:
+  caddy:

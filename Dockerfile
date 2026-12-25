@@ -9,9 +9,16 @@ RUN chmod +x /usr/local/bin/install-php-extensions && \
     install-php-extensions intl zip
 
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
-# Token for the private maidem/demo-login repo, mounted as secret so it never lands in a layer
+# maidem/demo-login is private, so it is only added when the build has a token for it.
+# The token is mounted as secret so it never lands in a layer.
 RUN --mount=type=secret,id=composer_github_token \
-    COMPOSER_AUTH="{\"github-oauth\":{\"github.com\":\"$(cat /run/secrets/composer_github_token)\"}}" \
+    token="$(cat /run/secrets/composer_github_token 2>/dev/null || true)"; \
+    if [ -n "$token" ]; then \
+        export COMPOSER_AUTH="{\"github-oauth\":{\"github.com\":\"$token\"}}"; \
+        composer config repositories.demo-login vcs https://github.com/maidem/typo3-demo-login && \
+        composer require "maidem/demo-login:dev-main#dac8a5a553cd72f56094a903b0924a869317632b" \
+            --no-install --no-interaction --ignore-platform-reqs || exit 1; \
+    fi; \
     composer install --no-dev --optimize-autoloader --no-interaction \
     --ignore-platform-req=ext-gd --ignore-platform-req=ext-pdo_mysql --ignore-platform-req=ext-mysqli
 

@@ -6,6 +6,7 @@ namespace Maidemde\Typovigil\Controller;
 
 use Maidemde\Typovigil\Domain\Repository\ProjectRepository;
 use Maidemde\Typovigil\Queue\Message\BackupMessage;
+use Maidemde\Typovigil\Service\AgentSetup;
 use Maidemde\Typovigil\Service\BackupBeforeUpdateService;
 use Maidemde\Typovigil\Service\CustomerStorageService;
 use Maidemde\Typovigil\Service\ProjectTokenService;
@@ -48,7 +49,12 @@ final class BackendController extends ActionController
         $moduleTemplate->assign('sources', $this->versionCheck->sourceStatus());
         $moduleTemplate->assign('projectStoragePid', $this->projectStoragePid());
         $moduleTemplate->assign('customerStoragePid', $this->customerStorage->storagePid());
-        $moduleTemplate->assign('justIssued', $this->projectTokens->takeStashed());
+        $token = $this->projectTokens->takeStashed();
+        if ($token !== null) {
+            $hubUrl = $this->request->getAttribute('normalizedParams')->getRequestHost();
+            $moduleTemplate->assign('agentCommand', AgentSetup::command($hubUrl, $token));
+            $moduleTemplate->assign('agentEnvironment', AgentSetup::environment($hubUrl, $token));
+        }
         $moduleTemplate->assign('customers', $this->projects->findAllCustomersWithProjects());
 
         return $moduleTemplate->renderResponse('Backend/Index');
@@ -190,7 +196,7 @@ final class BackendController extends ActionController
         }
 
         // issue() stashes the token in the backend user's session; indexAction
-        // picks it up and shows it with a copy button after this redirect.
+        // picks it up and shows the setup command after this redirect.
         $this->projectTokens->issue($project);
 
         return $this->redirect('index');
