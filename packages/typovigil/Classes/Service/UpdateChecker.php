@@ -56,6 +56,10 @@ final readonly class UpdateChecker
 
             if ((int)($package['is_core'] ?? 0) === 1) {
                 $releases = $this->versions->coreReleases($installed);
+                if ($releases === []) {
+                    // Source down: keep the last verdict instead of replacing it with "ok".
+                    continue;
+                }
                 $severity = $this->resolver->resolveCore($installed, $releases);
                 $latest = $this->newestOf($releases, $installed);
                 $packageAdvisories = [];
@@ -69,8 +73,12 @@ final readonly class UpdateChecker
                     }
                 }
 
-                $latest = $this->versions->latestVersion($composerName);
-                $packageAdvisories = $advisories[$composerName] ?? [];
+                // An unreachable source leaves us with what the last check found,
+                // never with "nothing known".
+                $latest = $this->versions->latestVersion($composerName) ?: (string)($package['latest_version'] ?? '');
+                $packageAdvisories = $advisories === null
+                    ? PackageCarryOver::storedAdvisories($package)
+                    : ($advisories[$composerName] ?? []);
                 $severity = $this->resolver->resolve($installed, $latest, $packageAdvisories);
             }
 
@@ -82,7 +90,10 @@ final readonly class UpdateChecker
                     'latest_version' => $latest,
                     'severity' => $severity->value,
                     'advisory_json' => $packageAdvisories === [] ? '' : json_encode($packageAdvisories, JSON_THROW_ON_ERROR),
-                    'checked_at' => $now,
+                    // Without the advisories this was not a complete check.
+                    'checked_at' => $advisories === null && !(int)($package['is_core'] ?? 0)
+                        ? (int)($package['checked_at'] ?? 0)
+                        : $now,
                 ]
             );
             $checked++;

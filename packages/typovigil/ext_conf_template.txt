@@ -24,3 +24,6 @@ edenAiModel = google/gemini-2.5-flash
 
 # cat=basic; type=string; label=Backup directory: Where database dumps are written. Relative paths are resolved against the TYPO3 root. Point this at a mounted volume — the default lives inside the container and is lost on the next deploy, along with every backup in it.
 backupDirectory = var/backups
+
+# cat=basic; type=string; label=Alert recipients: E-mail addresses (comma separated) that are told about new critical findings and silent agents. Empty disables the alerts. In a container deploy set TYPOVIGIL_ALERT_EMAIL instead — this field does not survive a deploy.
+alertEmail =

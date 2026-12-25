@@ -144,6 +144,26 @@ Schlüssel darin sind gespeicherte Datenbank-Passwörter nicht mehr lesbar.
 Impressum und Datenschutzerklärung sind als leere Seiten angelegt und müssen
 noch ausgefüllt werden.
 
+## E-Mail-Alarm
+
+Die Zentrale schickt eine Sammelmail, sobald ein neuer kritischer Fund
+auftaucht oder ein Agent sich seit 48 Stunden nicht gemeldet hat. Jeder Fund
+wird einmal gemeldet. Geprüft wird stündlich mit `typovigil:check-and-analyze`.
+
+In `.env` eintragen und `./install.sh` erneut ausführen:
+
+```bash
+ALERT_EMAIL=du@example.org
+MAIL_FROM=typovigil@example.org
+SMTP_SERVER=smtp.example.org:465
+SMTP_USER=typovigil@example.org
+SMTP_PASSWORD='...'
+```
+
+Ohne Docker Compose heißen die Variablen `TYPOVIGIL_ALERT_EMAIL`,
+`TYPOVIGIL_MAIL_FROM`, `TYPO3_SMTP_SERVER`, `TYPO3_SMTP_USER` und
+`TYPO3_SMTP_PASSWORD`.
+
 ## Lokale Entwicklung
 
 - DDEV
@@ -163,6 +183,7 @@ ddev exec php packages/typovigil/Tests/access-separation-check.php
 ddev exec php packages/typovigil/Tests/config-check.php
 ddev exec php packages/typovigil/Tests/autoload-check.php
 ddev exec php packages/typovigil/Tests/AgentSetupTest.php
+ddev exec php packages/typovigil/Tests/PackageCarryOverTest.php
 ```
 
 Die ersten beiden decken die heiklen Stellen ab: die Einstufung der
@@ -235,6 +256,12 @@ Freigabe für den Merge gibt es nicht, der Klick auf *Update beauftragen* war
 sie bereits. Der Merge löst den Deploy-Workflow des Projekts aus; erst dabei
 ändert sich die laufende Installation.
 
+Vor dem Merge richtet der Workflow das aktualisierte Projekt auf einer leeren
+Datenbank ein und führt `composer test` aus, falls das Projekt das anbietet.
+Scheitert das, bleibt der Pull Request offen. Ist in den Repository-Variablen
+`TYPOVIGIL_SITE_URL` gesetzt, ruft der Workflow nach dem Deploy die Seite auf
+und wird rot, wenn sie nicht antwortet. Zurückgerollt wird nicht automatisch.
+
 Das ist der entscheidende Unterschied zu einem Update direkt auf dem Server:
 Git bleibt die maßgebliche Quelle. Eine lokale Arbeitskopie holt denselben
 Stand mit `git pull`, und beim nächsten Deploy wird nichts überschrieben.
@@ -271,9 +298,24 @@ aus dem Image erzeugt, dort eingetragene Werte sind danach weg.
 
 ### Wohin die Dumps gehen
 
-Standardmäßig nach `var/backups` im Container — und damit beim nächsten Deploy
-verloren. Für den ernsthaften Betrieb gehört dort ein eingebundenes Volume hin;
-der Pfad ist über `backupDirectory` in der Extension-Konfiguration einstellbar.
+Nach `var/backups`. Mit `./install.sh` (Docker Compose) ist das ein eigenes
+Volume, die Dumps überstehen also jedes Update. Wer das Image anders betreibt
+(z. B. Coolify), muss selbst ein Volume auf `/var/www/html/var/backups` legen,
+sonst sind sie beim nächsten Deploy verloren. Der Pfad ist über
+`backupDirectory` in der Extension-Konfiguration einstellbar.
+
+### Wiederherstellen
+
+```bash
+docker compose exec -u www-data hub php vendor/bin/typo3 typovigil:restore 1            # Dumps auflisten
+docker compose exec -u www-data hub php vendor/bin/typo3 typovigil:restore 1 <datei>    # einen einspielen
+```
+
+`1` ist die Nummer des Projekts. Das Einspielen überschreibt die laufende
+Datenbank und fragt deshalb nach. Vorher wird der aktuelle Stand gesichert, ein
+Irrtum lässt sich also auf demselben Weg zurücknehmen. Unvollständige Dateien
+werden abgelehnt. Tabellen, die erst nach dem Dump entstanden sind, bleiben
+stehen. Das Storage-Backup spielt man über die Hosting-Plattform zurück.
 
 ### Auf der Kommandozeile
 

@@ -5,6 +5,8 @@ CREATE TABLE tx_typovigil_project (
     last_report_at int(11) unsigned DEFAULT 0 NOT NULL,
     core_version varchar(32) DEFAULT '' NOT NULL,
     notes text,
+    -- Findings already mailed (JSON list), so each one is announced once.
+    alert_state text,
     fe_users int(11) unsigned DEFAULT 0 NOT NULL,
 
     -- Optional Coolify linkage: empty on every project until someone fills it

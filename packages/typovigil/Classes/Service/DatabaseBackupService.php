@@ -71,6 +71,12 @@ final readonly class DatabaseBackupService
             date('Ymd-His')
         );
 
+        // A restore dumps the current state first: never over an existing file,
+        // which could be the very one about to be restored.
+        for ($i = 2; is_file($file); $i++) {
+            $file = preg_replace('/(-\d+)?\.sql\.gz$/', '', $file) . '-' . $i . '.sql.gz';
+        }
+
         // mariadb-dump piped through gzip, both as arguments rather than a
         // shell string: a password or database name containing a quote would
         // otherwise break the command, and worse, could inject into it.
@@ -78,7 +84,7 @@ final readonly class DatabaseBackupService
         // process list to every user on the machine.
         $dump = new Process(
             [
-                $this->dumpBinary(),
+                $this->binary('mariadb-dump', 'mysqldump'),
                 '--host=' . trim((string)$project['db_host']),
                 '--port=' . (int)($project['db_port'] ?: 3306),
                 '--user=' . trim((string)$project['db_user']),
@@ -156,6 +162,123 @@ final readonly class DatabaseBackupService
     }
 
     /**
+     * Dumps of one project, newest first.
+     *
+     * @return list<string> full paths
+     */
+    public function listBackups(int $projectUid): array
+    {
+        $files = glob(sprintf('%s/project-%d-*.sql.gz', rtrim($this->directory(), '/'), $projectUid)) ?: [];
+        rsort($files);
+
+        return $files;
+    }
+
+    /**
+     * Loads a dump back into the project's database, overwriting it.
+     *
+     * The current state is dumped first, so a restore of the wrong file can be
+     * undone the same way. Tables created after the dump was taken stay.
+     *
+     * @param array<string, mixed> $project
+     * @param string $name file name as listed by listBackups()
+     * @return array{success: bool, safetyFile: string, message: string}
+     */
+    public function restore(array $project, string $name): array
+    {
+        $fail = static fn(string $message, string $safety = ''): array
+            => ['success' => false, 'safetyFile' => $safety, 'message' => $message];
+
+        // Only a name from the list: no paths, no other project's dump.
+        $file = '';
+        foreach ($this->listBackups((int)($project['uid'] ?? 0)) as $candidate) {
+            if (basename($candidate) === $name) {
+                $file = $candidate;
+            }
+        }
+        if ($file === '') {
+            return $fail('No such backup for this project: ' . $name);
+        }
+        // Before anything is touched: a cut-off file would leave half a database.
+        if (!self::isCompleteDump($file)) {
+            return $fail('This file is not a complete dump, nothing was changed.');
+        }
+
+        $safety = $this->run($project);
+        if (!$safety['success']) {
+            return $fail('Could not save the current state first, nothing was changed. ' . $safety['message']);
+        }
+
+        $import = new Process(
+            [
+                $this->binary('mariadb', 'mysql'),
+                '--host=' . trim((string)$project['db_host']),
+                '--port=' . (int)($project['db_port'] ?: 3306),
+                '--user=' . trim((string)$project['db_user']),
+                trim((string)$project['db_name']),
+            ],
+            null,
+            ['MYSQL_PWD' => $this->cipher->decrypt((string)($project['db_password'] ?? ''))],
+            self::read($file),
+            self::TIMEOUT
+        );
+
+        try {
+            $import->run();
+        } catch (ProcessTimedOutException) {
+            return $fail('The import timed out, the database may be incomplete.', $safety['file']);
+        }
+
+        if (!$import->isSuccessful()) {
+            $this->logger->warning('TypoVigil: database restore failed', [
+                'project' => $project['uid'] ?? 0,
+                'stderr' => substr($import->getErrorOutput(), 0, 500),
+            ]);
+
+            return $fail('The import failed, the database may be incomplete — see the log.', $safety['file']);
+        }
+
+        return ['success' => true, 'safetyFile' => $safety['file'], 'message' => 'Database restored from ' . $name . '.'];
+    }
+
+    /** mariadb-dump and mysqldump end a finished dump with this comment. */
+    public static function isCompleteDump(string $file): bool
+    {
+        $tail = '';
+        try {
+            foreach (self::read($file) as $chunk) {
+                $tail = substr($tail . $chunk, -200);
+            }
+        } catch (\RuntimeException) {
+            return false;
+        }
+
+        return str_contains($tail, '-- Dump completed');
+    }
+
+    /**
+     * @return \Generator<string>
+     */
+    private static function read(string $file): \Generator
+    {
+        $handle = gzopen($file, 'rb');
+        if ($handle === false) {
+            throw new \RuntimeException('Cannot read ' . $file);
+        }
+        try {
+            while (!gzeof($handle)) {
+                $chunk = @gzread($handle, 65536);
+                if ($chunk === false) {
+                    throw new \RuntimeException('Damaged file ' . $file);
+                }
+                yield $chunk;
+            }
+        } finally {
+            gzclose($handle);
+        }
+    }
+
+    /**
      * Where dumps are written. Configurable so the directory can later be a
      * mounted volume without touching this code.
      */
@@ -178,9 +301,9 @@ final readonly class DatabaseBackupService
      * mariadb-dump on current images, mysqldump on older ones — which one
      * exists is not worth a configuration field.
      */
-    private function dumpBinary(): string
+    private function binary(string ...$candidates): string
     {
-        foreach (['mariadb-dump', 'mysqldump'] as $binary) {
+        foreach ($candidates as $binary) {
             $which = new Process(['which', $binary]);
             $which->run();
             if ($which->isSuccessful()) {
@@ -188,7 +311,7 @@ final readonly class DatabaseBackupService
             }
         }
 
-        return 'mysqldump';
+        return $candidates[array_key_last($candidates)];
     }
 
     public static function humanSize(int $bytes): string

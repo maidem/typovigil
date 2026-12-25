@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maidemde\Typovigil\Command;
 
+use Maidemde\Typovigil\Service\AlertService;
 use Maidemde\Typovigil\Service\AutoAnalyzeOnCriticalService;
 use Maidemde\Typovigil\Service\UpdateChecker;
 use Symfony\Component\Console\Command\Command;
@@ -27,6 +28,7 @@ final class CheckAndAnalyzeCommand extends Command
     public function __construct(
         private readonly UpdateChecker $updateChecker,
         private readonly AutoAnalyzeOnCriticalService $autoAnalyze,
+        private readonly AlertService $alerts,
     ) {
         parent::__construct();
     }
@@ -35,6 +37,9 @@ final class CheckAndAnalyzeCommand extends Command
     {
         $checked = $this->updateChecker->run();
         $output->writeln(sprintf('%d packages checked', $checked));
+
+        // Before the AI calls: a slow or failing analysis must not delay the alarm.
+        $output->writeln($this->alerts->run());
 
         $analysis = $this->autoAnalyze->run();
         $output->writeln(sprintf(

@@ -4,14 +4,19 @@
 # able to update. Started by the hub through the GitHub API when someone
 # presses "Update beauftragen" there. The update happens in the repository, so
 # composer.lock stays in git — but the pull request is merged by this
-# workflow itself, right after it opens: pressing the button is the approval,
-# there is no separate review step. The project's own deploy workflow then
-# builds and deploys as it does for any push to main.
+# workflow itself: pressing the button is the approval, there is no separate
+# review step. It only merges when the updated project still installs on an
+# empty database (and passes `composer test`, if the project defines it). The
+# project's own deploy workflow then builds and deploys as it does for any
+# push to main, and the live site is checked afterwards.
 #
 # Requires in Settings → Actions → General → Workflow permissions:
 #   - "Read and write permissions"
 #   - "Allow GitHub Actions to create and approve pull requests"
 # Secret PAT_TOKEN (fine-grained PAT: Contents + Pull requests, read/write).
+# Variable TYPOVIGIL_SITE_URL (Settings → Secrets and variables → Actions →
+# Variables): address of the live site, checked after the update. Without it
+# that check is skipped.
 
 name: TypoVigil update
 
@@ -26,6 +31,7 @@ on:
 permissions:
     contents: write
     pull-requests: write
+    actions: read
 
 jobs:
     update:
@@ -67,6 +73,29 @@ jobs:
                       echo "changed=yes" >> "$GITHUB_OUTPUT"
                   fi
 
+            # Runs in a copy: setting TYPO3 up writes config and var/, none of
+            # which belongs in the pull request. A failure does not stop here,
+            # so the pull request still gets opened for someone to look at.
+            - name: Test the update
+              if: steps.update.outputs.changed == 'yes'
+              id: test
+              continue-on-error: true
+              env:
+                  TYPO3_SETUP_ADMIN_PASSWORD: 'Smoke-test-1!'
+              run: |
+                  set -euo pipefail
+                  cp -a . "$RUNNER_TEMP/smoke"
+                  cd "$RUNNER_TEMP/smoke"
+                  # The project's own settings point at its real database and services.
+                  rm -f config/system/settings.php config/system/additional.php
+                  composer exec -- typo3 setup --driver=sqlite --admin-username=admin \
+                      --admin-email=ci@example.com --project-name=smoke \
+                      --server-type=other --no-interaction --force
+                  composer exec -- typo3 extension:setup
+                  if composer run --list | grep -qE '^ +test( |$)'; then
+                      composer test
+                  fi
+
             - name: Open a pull request
               if: steps.update.outputs.changed == 'yes'
               id: pr
@@ -78,7 +107,7 @@ jobs:
                   title: 'TypoVigil: Abhängigkeiten aktualisieren'
                   commit-message: 'Update dependencies (requested by TypoVigil)'
                   body: |
-                      Von TypoVigil beauftragt und automatisch gemergt.
+                      Von TypoVigil beauftragt. Test vor dem Merge: `${{ steps.test.outcome }}`
 
                       Auslösende Funde: `${{ inputs.findings || 'keine genannt' }}`
 
@@ -88,8 +117,15 @@ jobs:
                       sich tatsächlich ändert, steht im Diff von
                       `composer.lock`.
 
-                      Der Merge löst den Deploy-Workflow des Projekts aus.
+                      Nur bei `success` wird automatisch gemergt, der Merge löst
+                      den Deploy-Workflow des Projekts aus.
                   delete-branch: true
+
+            - name: Stop if the test failed
+              if: steps.update.outputs.changed == 'yes' && steps.test.outcome != 'success'
+              run: |
+                  echo "::error::The updated project failed the test, nothing was merged. See the step 'Test the update'."
+                  exit 1
 
             # No review step: "Update beauftragen" on the hub already
             # required an approved AI report and a fresh backup, so pressing
@@ -104,3 +140,49 @@ jobs:
               env:
                   GH_TOKEN: ${{ secrets.PAT_TOKEN }}
               run: gh pr merge "${{ steps.pr.outputs.pull-request-number }}" --squash --delete-branch
+
+            # The merge only starts the deploy. This waits for it and then asks
+            # the live site, so a broken update turns this run red (GitHub mails
+            # that) instead of going unnoticed.
+            - name: Check the live site
+              if: steps.update.outputs.changed == 'yes' && vars.TYPOVIGIL_SITE_URL != ''
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  PR: ${{ steps.pr.outputs.pull-request-number }}
+                  SITE_URL: ${{ vars.TYPOVIGIL_SITE_URL }}
+              run: |
+                  set -euo pipefail
+                  sha=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .merge_commit_sha)
+                  runs="repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$sha"
+
+                  # Up to 3 minutes for the deploy to show up, then up to 20 to finish.
+                  total=0
+                  for _ in $(seq 18); do
+                      total=$(gh api "$runs" --jq .total_count)
+                      [ "$total" -gt 0 ] && break
+                      sleep 10
+                  done
+                  if [ "$total" -eq 0 ]; then
+                      echo "::notice::No deploy workflow found, waiting 5 minutes instead."
+                      sleep 300
+                  else
+                      for _ in $(seq 120); do
+                          open=$(gh api "$runs" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+                          [ "$open" -eq 0 ] && break
+                          sleep 10
+                      done
+                      failed=$(gh api "$runs" --jq '[.workflow_runs[] | select(.conclusion == "failure")] | length')
+                      if [ "$open" -ne 0 ] || [ "$failed" -ne 0 ]; then
+                          echo "::error::The deploy of $sha failed or did not finish."
+                          exit 1
+                      fi
+                  fi
+
+                  # A deploy hook often returns before the new version serves.
+                  sleep 90
+                  for _ in $(seq 10); do
+                      curl -fsSL -o /dev/null --max-time 30 "$SITE_URL" && exit 0
+                      sleep 30
+                  done
+                  echo "::error::$SITE_URL does not answer after the update. Revert the pull request #$PR."
+                  exit 1
