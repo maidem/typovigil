@@ -9,16 +9,6 @@ CREATE TABLE tx_typovigil_project (
     alert_state text,
     fe_users int(11) unsigned DEFAULT 0 NOT NULL,
 
-    -- Optional Coolify linkage: empty on every project until someone fills it
-    -- in for one that actually runs there. A project without these stays
-    -- plain monitoring, exactly as before.
-    coolify_application_uuid varchar(64) DEFAULT '' NOT NULL,
-    -- The volume's own uuid on the platform (Persistent Storage). Optional:
-    -- without it only the database is backed up, which is what a composer
-    -- update can break anyway.
-    coolify_storage_uuid varchar(64) DEFAULT '' NOT NULL,
-    coolify_database_uuid varchar(64) DEFAULT '' NOT NULL,
-
     -- Credentials for the dump TypoVigil takes itself. The password is
     -- encrypted (SecretCipher) because unlike every other secret here it has
     -- to be usable again, so it can be neither hashed nor left in the

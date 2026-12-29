@@ -151,7 +151,7 @@
                 <source>%1$d of %2$d</source>
             </trans-unit>
             <trans-unit id="backend.lastBackup">
-                <source>Last hosting platform backup</source>
+                <source>Last backup</source>
             </trans-unit>
             <trans-unit id="backend.backupHint">
                 <source>Also available on the command line as `typovigil:backup %1$d`.</source>
@@ -166,16 +166,13 @@
                 <source>Back up now</source>
             </trans-unit>
             <trans-unit id="backend.backupNow.confirm">
-                <source>TypoVigil queues the database dump now and, if a storage volume is linked, triggers its backup too. This runs in the background. Continue?</source>
+                <source>TypoVigil queues the database dump now. This runs in the background. Continue?</source>
             </trans-unit>
             <trans-unit id="backend.backupProgress.queued">
                 <source>Backup queued…</source>
             </trans-unit>
             <trans-unit id="backend.backupProgress.dumping">
                 <source>Dumping database…</source>
-            </trans-unit>
-            <trans-unit id="backend.backupProgress.triggeringStorage">
-                <source>Database dumped — triggering storage backup…</source>
             </trans-unit>
             <trans-unit id="backend.installed">
                 <source>Installed</source>
@@ -205,7 +202,7 @@
                 <source>%d AI risk report(s) still waiting for approval.</source>
             </trans-unit>
             <trans-unit id="update.blocked.noBackup">
-                <source>Not linked to a hosting platform, so it cannot be backed up.</source>
+                <source>No database credentials, so it cannot be backed up.</source>
             </trans-unit>
             <trans-unit id="update.blocked.backupMissing">
                 <source>No current backup. Press "Back up now" first — the update is only possible once that has succeeded.</source>

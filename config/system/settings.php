@@ -46,8 +46,6 @@ return [
         'typovigil' => [
             'agencyFeGroupId' => '2',
             'backupDirectory' => 'var/backups',
-            'coolifyApiToken' => '',
-            'coolifyApiUrl' => '',
             'edenAiApiToken' => '',
             'edenAiApiUrl' => '',
             'edenAiModel' => 'google/gemini-2.5-flash',

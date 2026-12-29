@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Production configuration (Coolify / Docker).
+ * Production configuration (Docker).
  *
  * Loaded from settings.php. Deliberately NOT in additional.php: ddev owns that
  * file (#ddev-generated) and config/system/.gitignore excludes it, so anything

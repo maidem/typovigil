@@ -35,30 +35,6 @@
                 <source>Last report</source>
                 <target>Letzte Meldung</target>
             </trans-unit>
-            <trans-unit id="tx_typovigil_project.coolify_application_uuid">
-                <source>Hosting platform application UUID</source>
-                <target>Anwendungs-UUID der Hosting-Plattform</target>
-            </trans-unit>
-            <trans-unit id="tx_typovigil_project.coolify_application_uuid.description">
-                <source>UUID of the application on the hosting platform, from its detail page URL. Leave empty for a project that is not hosted there — it stays plain monitoring.</source>
-                <target>UUID der Anwendung auf der Hosting-Plattform, aus der URL der Detailseite. Für ein Projekt, das dort nicht läuft, leer lassen — es bleibt dann reines Monitoring.</target>
-            </trans-unit>
-            <trans-unit id="tx_typovigil_project.coolify_storage_uuid">
-                <source>Hosting platform volume UUID</source>
-                <target>Volume-UUID auf der Hosting-Plattform</target>
-            </trans-unit>
-            <trans-unit id="tx_typovigil_project.coolify_storage_uuid.description">
-                <source>UUID of the volume holding fileadmin, from the platform API (GET /applications/{uuid}/storages) — not the volume name shown in the UI, which the API rejects with "Storage not found". Required for a storage backup.</source>
-                <target>UUID des Volumes mit dem fileadmin, aus der Plattform-API (GET /applications/{uuid}/storages) — nicht der in der Oberfläche angezeigte Volume-Name, den die API mit „Storage not found“ ablehnt. Wird für ein Storage-Backup benötigt.</target>
-            </trans-unit>
-            <trans-unit id="tx_typovigil_project.coolify_database_uuid">
-                <source>Hosting platform database UUID</source>
-                <target>Datenbank-UUID der Hosting-Plattform</target>
-            </trans-unit>
-            <trans-unit id="tx_typovigil_project.coolify_database_uuid.description">
-                <source>UUID of the database resource on the hosting platform that belongs to this application.</source>
-                <target>UUID der Datenbank-Ressource auf der Hosting-Plattform, die zu dieser Anwendung gehört.</target>
-            </trans-unit>
             <trans-unit id="tab.database">
                 <source>Database</source>
                 <target>Datenbank</target>
@@ -84,8 +60,8 @@
                 <target>Datenbank-Passwort</target>
             </trans-unit>
             <trans-unit id="tx_typovigil_project.db_password.description">
-                <source>Stored encrypted, keyed off the encryptionKey of this installation. Needed for the backup button: TypoVigil dumps the database itself, because the hosting platform can only schedule database backups, not run one on demand.</source>
-                <target>Wird verschlüsselt gespeichert, mit dem encryptionKey dieser Installation als Schlüssel. Wird für den Backup-Button benötigt: TypoVigil erstellt den Dump selbst, weil die Hosting-Plattform Datenbank-Backups nur planen, aber nicht sofort auslösen kann.</target>
+                <source>Stored encrypted, keyed off the encryptionKey of this installation. Needed for the backup button: TypoVigil dumps the database itself.</source>
+                <target>Wird verschlüsselt gespeichert, mit dem encryptionKey dieser Installation als Schlüssel. Wird für den Backup-Button benötigt: TypoVigil erstellt den Dump selbst.</target>
             </trans-unit>
             <trans-unit id="tx_typovigil_project.last_backup_at">
                 <source>Last backup check</source>
@@ -130,10 +106,6 @@
             <trans-unit id="tab.access">
                 <source>Access</source>
                 <target>Zugriff</target>
-            </trans-unit>
-            <trans-unit id="tab.coolify">
-                <source>Hosting platform</source>
-                <target>Hosting-Plattform</target>
             </trans-unit>
             <trans-unit id="task.updateCheck.title">
                 <source>TypoVigil: check for updates</source>

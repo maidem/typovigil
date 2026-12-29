@@ -64,7 +64,7 @@ final readonly class RequestUpdateService
         // A backup that was actually taken, against this exact package state
         // — not merely the ability to take one. The operator presses the
         // backup button, and only a successful run unlocks the update.
-        if (!self::canBeBackedUp($project)) {
+        if (!DatabaseBackupService::isConfigured($project)) {
             return ['key' => 'blocked.noBackup', 'argument' => 0];
         }
 
@@ -73,15 +73,6 @@ final readonly class RequestUpdateService
         }
 
         return null;
-    }
-
-    /**
-     * @param array<string, mixed> $project
-     */
-    private static function canBeBackedUp(array $project): bool
-    {
-        return trim((string)($project['coolify_application_uuid'] ?? '')) !== ''
-            && trim((string)($project['coolify_database_uuid'] ?? '')) !== '';
     }
 
     /**

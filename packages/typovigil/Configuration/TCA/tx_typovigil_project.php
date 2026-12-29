@@ -60,33 +60,6 @@ return [
                 'readOnly' => true,
             ],
         ],
-        'coolify_application_uuid' => [
-            'label' => 'LLL:EXT:typovigil/Resources/Private/Language/locallang_db.xlf:tx_typovigil_project.coolify_application_uuid',
-            'description' => 'LLL:EXT:typovigil/Resources/Private/Language/locallang_db.xlf:tx_typovigil_project.coolify_application_uuid.description',
-            'config' => [
-                'type' => 'input',
-                'size' => 40,
-                'eval' => 'trim',
-            ],
-        ],
-        'coolify_storage_uuid' => [
-            'label' => 'LLL:EXT:typovigil/Resources/Private/Language/locallang_db.xlf:tx_typovigil_project.coolify_storage_uuid',
-            'description' => 'LLL:EXT:typovigil/Resources/Private/Language/locallang_db.xlf:tx_typovigil_project.coolify_storage_uuid.description',
-            'config' => [
-                'type' => 'input',
-                'size' => 40,
-                'eval' => 'trim',
-            ],
-        ],
-        'coolify_database_uuid' => [
-            'label' => 'LLL:EXT:typovigil/Resources/Private/Language/locallang_db.xlf:tx_typovigil_project.coolify_database_uuid',
-            'description' => 'LLL:EXT:typovigil/Resources/Private/Language/locallang_db.xlf:tx_typovigil_project.coolify_database_uuid.description',
-            'config' => [
-                'type' => 'input',
-                'size' => 40,
-                'eval' => 'trim',
-            ],
-        ],
         'db_host' => [
             'label' => 'LLL:EXT:typovigil/Resources/Private/Language/locallang_db.xlf:tx_typovigil_project.db_host',
             'config' => [
@@ -206,8 +179,6 @@ return [
                     title, site_url, notes, hidden,
                 --div--;LLL:EXT:typovigil/Resources/Private/Language/locallang_db.xlf:tab.access,
                     fe_users,
-                --div--;LLL:EXT:typovigil/Resources/Private/Language/locallang_db.xlf:tab.coolify,
-                    coolify_application_uuid, coolify_storage_uuid, coolify_database_uuid,
                 --div--;LLL:EXT:typovigil/Resources/Private/Language/locallang_db.xlf:tab.database,
                     db_host, db_port, db_name, db_user, db_password,
                 --div--;LLL:EXT:typovigil/Resources/Private/Language/locallang_db.xlf:tab.github,

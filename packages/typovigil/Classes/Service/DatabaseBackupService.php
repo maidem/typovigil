@@ -12,11 +12,8 @@ use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 /**
  * Dumps a monitored project's database.
  *
- * TypoVigil does this itself rather than asking the hosting platform,
- * because the platform's API can only schedule database backups, not run
- * one now — and "press the button, get a backup" is the whole point. The
- * storage side is different: there the platform does offer an immediate
- * trigger, so BackupBeforeUpdateService still uses it.
+ * TypoVigil does this itself, on the spot, rather than relying on a scheduled
+ * backup: "press the button, get a backup" is the whole point.
  *
  * Credentials come from the project record, the password encrypted via
  * SecretCipher.

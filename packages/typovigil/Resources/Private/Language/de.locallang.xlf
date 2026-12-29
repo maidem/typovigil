@@ -200,8 +200,8 @@
                 <target>%1$d von %2$d</target>
             </trans-unit>
             <trans-unit id="backend.lastBackup">
-                <source>Last hosting platform backup</source>
-                <target>Letztes Backup der Hosting-Plattform</target>
+                <source>Last backup</source>
+                <target>Letztes Backup</target>
             </trans-unit>
             <trans-unit id="backend.backupHint">
                 <source>Also available on the command line as `typovigil:backup %1$d`.</source>
@@ -220,8 +220,8 @@
                 <target>Jetzt sichern</target>
             </trans-unit>
             <trans-unit id="backend.backupNow.confirm">
-                <source>TypoVigil queues the database dump now and, if a storage volume is linked, triggers its backup too. This runs in the background. Continue?</source>
-                <target>TypoVigil stellt den Datenbank-Dump jetzt in die Warteschlange und stößt, falls ein Storage-Volume verknüpft ist, auch dessen Backup an. Das läuft im Hintergrund. Fortfahren?</target>
+                <source>TypoVigil queues the database dump now. This runs in the background. Continue?</source>
+                <target>TypoVigil stellt den Datenbank-Dump jetzt in die Warteschlange. Das läuft im Hintergrund. Fortfahren?</target>
             </trans-unit>
             <trans-unit id="backend.backupProgress.queued">
                 <source>Backup queued…</source>
@@ -230,10 +230,6 @@
             <trans-unit id="backend.backupProgress.dumping">
                 <source>Dumping database…</source>
                 <target>Datenbank wird gesichert…</target>
-            </trans-unit>
-            <trans-unit id="backend.backupProgress.triggeringStorage">
-                <source>Database dumped — triggering storage backup…</source>
-                <target>Datenbank gesichert — Storage-Backup wird angestoßen…</target>
             </trans-unit>
             <trans-unit id="backend.installed">
                 <source>Installed</source>
@@ -268,8 +264,8 @@
                 <target>%d KI-Risikobericht(e) noch nicht freigegeben.</target>
             </trans-unit>
             <trans-unit id="update.blocked.noBackup">
-                <source>Not linked to a hosting platform, so it cannot be backed up.</source>
-                <target>Keine Hosting-Plattform verknüpft, daher ist kein Backup möglich.</target>
+                <source>No database credentials, so it cannot be backed up.</source>
+                <target>Keine Datenbank-Zugangsdaten hinterlegt, daher ist kein Backup möglich.</target>
             </trans-unit>
             <trans-unit id="update.blocked.backupMissing">
                 <source>No current backup. Press "Back up now" first — the update is only possible once that has succeeded.</source>

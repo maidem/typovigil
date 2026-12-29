@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-# Coolify creates bind-mounted directories as root when they do not exist yet,
+# Some platforms create bind-mounted directories as root when they do not exist yet,
 # so ownership is fixed on every start before Apache runs.
 chown -R www-data:www-data \
     /var/www/html/var \
