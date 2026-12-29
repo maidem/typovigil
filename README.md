@@ -228,7 +228,9 @@ erfüllt sein müssen. Der Knopf *Update beauftragen* bleibt gesperrt, solange
 eine davon offen ist, und nennt jeweils, welche.
 
 **1. Die KI-Berichte sind freigegeben.** Zu jedem kritischen Fund schreibt
-TypoVigil eine Risikoeinschätzung. Solange eine davon nicht gelesen und
+TypoVigil eine Risikoeinschätzung: wie dringend das Update ist, was dabei
+kaputtgehen kann und wie viel getestet werden muss. Die KI bekommt dafür nur
+Paketnamen, Versionen und öffentliche Meldungen, keine Kundendaten. Solange eine davon nicht gelesen und
 freigegeben wurde, geht es nicht weiter — die Freigabe ist die Stelle, an der
 ein Mensch die Einschätzung bestätigt.
 
