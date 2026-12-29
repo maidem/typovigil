@@ -55,7 +55,7 @@ services:
     tags:
       - name: 'console.command'
         command: 'typovigil:backup'
-        description: 'Back a project's database up before applying an update'
+        description: 'Back up the database of a project before applying an update'
 
   Maidemde\Typovigil\Command\RestoreBackupCommand:
     tags:
