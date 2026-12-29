@@ -230,20 +230,19 @@ eine davon offen ist, und nennt jeweils, welche.
 **1. Die KI-Berichte sind freigegeben.** Zu jedem kritischen Fund schreibt
 TypoVigil eine Risikoeinschätzung: wie dringend das Update ist, was dabei
 kaputtgehen kann und wie viel getestet werden muss. Die KI bekommt dafür nur
-Paketnamen, Versionen und öffentliche Meldungen, keine Kundendaten. Solange eine davon nicht gelesen und
-freigegeben wurde, geht es nicht weiter — die Freigabe ist die Stelle, an der
-ein Mensch die Einschätzung bestätigt.
+Paketnamen, Versionen und öffentliche Meldungen, keine Kundendaten. Solange
+eine davon nicht gelesen und freigegeben wurde, geht es nicht weiter — die
+Freigabe ist die Stelle, an der ein Mensch die Einschätzung bestätigt.
 
 **2. Ein Backup wurde gemacht.** Nicht geplant, nicht geprüft: gemacht, auf
-Knopfdruck. TypoVigil erstellt den Datenbank-Dump selbst und stößt zusätzlich
-das Backup des Storage-Volumes auf der Hosting-Plattform an, falls dort eines
-verknüpft ist. Erst wenn beides erfolgreich war, zählt es.
+Knopfdruck. TypoVigil erstellt den Datenbank-Dump selbst. Nur ein
+erfolgreicher Dump zählt. Die Sicherung der Dateien ist in Arbeit.
 
 Der Knopf löst das nicht mehr selbst aus, sondern reiht den Auftrag über
 Symfony Messenger ein und kehrt sofort zurück — ein Dump kann Minuten dauern,
 in denen vorher der Tab eingefroren war. Die Projektansicht zeigt währenddessen
-den Fortschritt (`Backup in Warteschlange…` → `Datenbank wird gesichert…` →
-ggf. `Storage-Backup wird angestoßen…`) und pollt dafür alle zwei Sekunden
+den Fortschritt (`Backup in Warteschlange…` → `Datenbank wird gesichert…`) und
+pollt dafür alle zwei Sekunden
 `backupStatus`, bis der Lauf abgeschlossen ist.
 
 Das Backup gilt für den Paketstand, gegen den es gemacht wurde. Meldet der
@@ -273,14 +272,7 @@ Stand mit `git pull`, und beim nächsten Deploy wird nichts überschrieben.
 Am Projekt, Reiter *Datenbank*: Host, Port, Name, Benutzer und Passwort der
 überwachten Installation. Das Passwort wird verschlüsselt gespeichert
 (AES-256-GCM, Schlüssel ist `TYPO3_ENCRYPTION_KEY`) und ist nötig, weil
-TypoVigil den Dump selbst erstellt — die Hosting-Plattform kann
-Datenbank-Backups nur planen, nicht sofort auslösen.
-
-Reiter *Hosting-Plattform*, optional: Application-UUID und Volume-UUID, wenn
-zusätzlich das Dateiverzeichnis gesichert werden soll. Die Volume-UUID stammt
-aus der API (`GET /applications/{uuid}/storages`), nicht aus dem in der
-Oberfläche angezeigten Namen. Ohne diese Angaben wird nur die Datenbank
-gesichert — was ein `composer update` ohnehin allein betrifft.
+TypoVigil den Dump selbst erstellt.
 
 Reiter *Repository*: `owner/repo` des Projekts. In diesem Repository muss
 `.github/workflows/typovigil-update.yml` liegen (Vorlage unter
@@ -291,8 +283,7 @@ dort etwas, muss die Kopie in jedem bereits eingebundenen Projekt-Repository
 manuell nachgezogen werden, TypoVigil aktualisiert sie nicht automatisch.
 
 Auf der Zentrale als Umgebungsvariablen: `TYPOVIGIL_GITHUB_TOKEN` (Fine-grained
-PAT mit *Actions: Read and write*), für das Storage-Backup zusätzlich
-`TYPOVIGIL_COOLIFY_API_URL` und `TYPOVIGIL_COOLIFY_API_TOKEN`.
+PAT mit *Actions: Read and write*).
 
 Alle Zugangsdaten gehören in die Umgebung, nicht in die
 Extension-Konfiguration: `config/system` wird bei jedem Container-Deploy neu
@@ -301,8 +292,8 @@ aus dem Image erzeugt, dort eingetragene Werte sind danach weg.
 ### Wohin die Dumps gehen
 
 Nach `var/backups`. Mit `./install.sh` (Docker Compose) ist das ein eigenes
-Volume, die Dumps überstehen also jedes Update. Wer das Image anders betreibt
-(z. B. Coolify), muss selbst ein Volume auf `/var/www/html/var/backups` legen,
+Volume, die Dumps überstehen also jedes Update. Wer das Image anders betreibt,
+muss selbst ein Volume auf `/var/www/html/var/backups` legen,
 sonst sind sie beim nächsten Deploy verloren. Der Pfad ist über
 `backupDirectory` in der Extension-Konfiguration einstellbar.
 
@@ -317,7 +308,7 @@ docker compose exec -u www-data hub php vendor/bin/typo3 typovigil:restore 1 <da
 Datenbank und fragt deshalb nach. Vorher wird der aktuelle Stand gesichert, ein
 Irrtum lässt sich also auf demselben Weg zurücknehmen. Unvollständige Dateien
 werden abgelehnt. Tabellen, die erst nach dem Dump entstanden sind, bleiben
-stehen. Das Storage-Backup spielt man über die Hosting-Plattform zurück.
+stehen.
 
 ### Auf der Kommandozeile
 

@@ -13,7 +13,7 @@ use Psr\Log\LoggerInterface;
  * Runs on the hub only, same reasoning as VersionCheckService: one
  * analysis per (project, package), not one per monitored instance.
  *
- * Opt-in via configuration, not per project: unlike the hosting platform
+ * Opt-in via configuration, not per project: unlike the database
  * backup feature, there is no per-project field to fill in — the AI analysis
  * either runs for every critical finding, or (Eden AI not configured) for
  * none. A project's data never leaves this server without an operator

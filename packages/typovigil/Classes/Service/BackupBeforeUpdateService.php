@@ -9,16 +9,9 @@ use Maidemde\Typovigil\Domain\Repository\ProjectRepository;
 /**
  * Takes a project's backup — the one the update button waits for.
  *
- * Both halves are actually taken here, nothing is merely checked:
- *   - the database is dumped by TypoVigil itself (DatabaseBackupService),
- *     because the hosting platform's API can only schedule database backups,
- *     never run one now
- *   - the storage volume is triggered on the platform, which does offer that
- *
- * This used to check whether the platform's scheduled database backup was
- * recent enough instead of taking one. That made the button's promise
- * conditional on a cron somewhere else having run, which is not what "press
- * the button, then you may update" means.
+ * The database is dumped by TypoVigil itself (DatabaseBackupService), on the
+ * spot: "press the button, then you may update" must not depend on a scheduled
+ * backup somewhere else. Files are not backed up yet.
  *
  * A project needs the database credentials for this. Without them the backup
  * fails, and with it the update — deliberately: an update with no way back is
@@ -28,14 +21,12 @@ final readonly class BackupBeforeUpdateService
 {
     public function __construct(
         private ProjectRepository $projects,
-        private CoolifyClient $coolify,
         private DatabaseBackupService $databaseBackup,
     ) {}
 
     /**
      * @return array{
      *     linked: bool,
-     *     storageQueued: bool,
      *     databaseDumped: bool,
      *     secured: bool,
      *     message: string,
@@ -48,9 +39,6 @@ final readonly class BackupBeforeUpdateService
             return self::failure('Project not found.');
         }
 
-        $applicationUuid = trim((string)($project['coolify_application_uuid'] ?? ''));
-        $storageUuid = trim((string)($project['coolify_storage_uuid'] ?? ''));
-
         // The database is what a TYPO3 update can actually break, so a
         // project that cannot be dumped cannot be backed up at all.
         if (!DatabaseBackupService::isConfigured($project)) {
@@ -62,17 +50,8 @@ final readonly class BackupBeforeUpdateService
         $this->projects->updateProject($projectUid, ['backup_progress' => 'dumping']);
         $dump = $this->databaseBackup->run($project);
 
-        // The volume is optional: a project may have nothing worth keeping in
-        // fileadmin, and a composer update does not touch it anyway. Only a
-        // configured volume that then fails counts against the backup.
-        $storageQueued = true;
-        if ($applicationUuid !== '' && $storageUuid !== '') {
-            $this->projects->updateProject($projectUid, ['backup_progress' => 'triggering_storage']);
-            $storageQueued = $this->coolify->triggerStorageBackup($applicationUuid, $storageUuid);
-        }
-
-        $secured = $dump['success'] && $storageQueued;
-        $status = self::statusString($dump['success'], $storageQueued);
+        $secured = $dump['success'];
+        $status = 'database:' . ($secured ? 'dumped' : 'failed');
 
         $values = [
             'last_backup_at' => time(),
@@ -93,35 +72,24 @@ final readonly class BackupBeforeUpdateService
 
         return [
             'linked' => true,
-            'storageQueued' => $storageQueued,
-            'databaseDumped' => $dump['success'],
+            'databaseDumped' => $secured,
             'secured' => $secured,
             'message' => $secured
-                ? $dump['message'] . ' Storage backup queued. Ready to update.'
+                ? $dump['message'] . ' Ready to update.'
                 : 'Not backed up: ' . $status . '. ' . $dump['message'],
         ];
     }
 
     /**
-     * @return array{linked: bool, storageQueued: bool, databaseDumped: bool, secured: bool, message: string}
+     * @return array{linked: bool, databaseDumped: bool, secured: bool, message: string}
      */
     private static function failure(string $message): array
     {
         return [
             'linked' => false,
-            'storageQueued' => false,
             'databaseDumped' => false,
             'secured' => false,
             'message' => $message,
         ];
-    }
-
-    private static function statusString(bool $databaseDumped, bool $storageQueued): string
-    {
-        return sprintf(
-            'database:%s,storage:%s',
-            $databaseDumped ? 'dumped' : 'failed',
-            $storageQueued ? 'queued' : 'failed'
-        );
     }
 }

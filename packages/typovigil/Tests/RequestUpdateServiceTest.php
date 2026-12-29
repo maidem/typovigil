@@ -11,6 +11,7 @@ declare(strict_types=1);
  *   ddev exec php packages/typovigil/Tests/RequestUpdateServiceTest.php
  */
 
+require_once __DIR__ . '/../Classes/Service/DatabaseBackupService.php';
 require_once __DIR__ . '/../Classes/Service/RequestUpdateService.php';
 
 use Maidemde\Typovigil\Service\RequestUpdateService;
@@ -35,8 +36,9 @@ $approvedPackages = [
 
 $linkedProject = [
     'github_repo' => 'maidem/example',
-    'coolify_application_uuid' => 'app-uuid',
-    'coolify_database_uuid' => 'db-uuid',
+    'db_host' => 'db',
+    'db_name' => 'typo3',
+    'db_user' => 'typo3',
     // A backup was taken against exactly this package state.
     'last_backup_state' => RequestUpdateService::packageState($approvedPackages),
 ];
@@ -64,23 +66,23 @@ check($reason['argument'] === 1, 'the reason carries how many are pending');
 check(RequestUpdateService::pendingReportCount($withPending) === 1, 'counts one pending report');
 check(RequestUpdateService::pendingReportCount($approvedPackages) === 0, 'approved reports do not count as pending');
 
-// The backup gate: a project not linked to the hosting platform cannot be
+// The backup gate: a project without database credentials cannot be
 // backed up, so it cannot be updated either.
 $unlinked = $linkedProject;
-$unlinked['coolify_database_uuid'] = '';
+$unlinked['db_host'] = '';
 check(
     RequestUpdateService::blockedBecause($unlinked, $approvedPackages)['key'] === 'blocked.noBackup',
-    'a project without a backup link is blocked'
+    'a project without database credentials is blocked'
 );
 
-// A pending report outranks the missing backup link: it is the one the
+// A pending report outranks the missing credentials: it is the one the
 // operator can resolve without touching another system.
 check(
     RequestUpdateService::blockedBecause($unlinked, $withPending)['key'] === 'blocked.pendingReports',
-    'the pending report is reported before the missing backup link'
+    'the pending report is reported before the missing credentials'
 );
 
-// The backup gate proper: linked to the platform, reports approved, but no
+// The backup gate proper: credentials there, reports approved, but no
 // backup taken yet.
 $neverBackedUp = $linkedProject;
 $neverBackedUp['last_backup_state'] = '';

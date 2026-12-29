@@ -14,12 +14,12 @@
             <f:translate key="backend.checkNow" />
         </f:link.action>
 
-        <!-- Only where there is a platform to back up to; a project without
-             one is plain monitoring and has nothing to trigger.
+        <!-- Only with database credentials; a project without them is
+             plain monitoring and has nothing to back up.
              t3js-modal-trigger is the core's own confirmation dialog
              (TYPO3.Modal), wired up purely through data attributes — no
              extension JavaScript needed. -->
-        <f:if condition="{project.coolifyApplicationUuid}">
+        <f:if condition="{project.canBackUp}">
             <f:link.action
                 action="backupNow"
                 arguments="{project: project.uid}"
@@ -102,7 +102,7 @@
         <dt class="col-sm-3"><f:translate key="backend.updatesAvailable" /></dt>
         <dd class="col-sm-9"><f:translate key="backend.updatesAvailableCount" arguments="{0: project.updatesAvailable, 1: project.packageCount}" /></dd>
 
-        <f:if condition="{project.coolifyApplicationUuid}">
+        <f:if condition="{project.canBackUp}">
             <dt class="col-sm-3"><f:translate key="backend.lastBackup" /></dt>
             <dd class="col-sm-9">
                 <span id="typovigil-backup-status"
@@ -110,7 +110,6 @@
                       data-progress="{project.backupProgress}"
                       data-label-queued="{f:translate(key: 'backend.backupProgress.queued')}"
                       data-label-dumping="{f:translate(key: 'backend.backupProgress.dumping')}"
-                      data-label-triggering-storage="{f:translate(key: 'backend.backupProgress.triggeringStorage')}"
                 >
                     <f:if condition="{project.lastBackupAt}">
                         <f:then>
@@ -132,7 +131,7 @@
         </f:if>
     </dl>
 
-    <f:if condition="{project.coolifyApplicationUuid}">
+    <f:if condition="{project.canBackUp}">
         <script>
         <![CDATA[
             (function () {
@@ -145,8 +144,7 @@
                 var statusUrl = status.dataset.urlStatus;
                 var labels = {
                     queued: status.dataset.labelQueued,
-                    dumping: status.dataset.labelDumping,
-                    triggering_storage: status.dataset.labelTriggeringStorage
+                    dumping: status.dataset.labelDumping
                 };
 
                 function poll() {

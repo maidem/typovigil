@@ -14,7 +14,7 @@ use TYPO3\CMS\Core\Http\RequestFactory;
  *
  * Only the one call TypoVigil needs, not a general-purpose Eden AI wrapper.
  * URL, token and model come from the extension configuration, not the
- * database — same reasoning as the hosting platform client: credentials do
+ * database — same reasoning as GitHubClient: credentials do
  * not belong on a project record, and every analysis uses the same account.
  *
  * ENV variables (TYPOVIGIL_EDENAI_API_URL/TOKEN/MODEL) take precedence over
